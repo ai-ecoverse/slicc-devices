@@ -9,7 +9,7 @@ const read = (path) => readFileSync(join(root, path), 'utf8');
 const pkg = JSON.parse(read('package.json'));
 
 describe('the repository', () => {
-  it('has ci.yml as its only workflow, on the pipeline at the devDependency version', () => {
+  it('has ci.yml as its only workflow, on the pipeline at the devDependency version and Node 26.13 or newer', () => {
     assert.deepEqual(readdirSync(join(root, '.github/workflows')), ['ci.yml']);
     const ci = read('.github/workflows/ci.yml');
     const uses = [...ci.matchAll(/^\s*uses:\s*(\S+)\s*$/gm)].map((match) => match[1]);
@@ -33,6 +33,7 @@ describe('the repository', () => {
     assert.match(ci, /cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/);
     assert.match(ci, /^\s*review-prompt: \|\n\s+SLICC-DEVICES$/m);
     assert.match(ci, /^ {6}shards: 1$/m);
+    assert.match(ci, /^ {6}node-version: '>=26\.13\.0 <27'$/m);
     const glob = /^\s*test-glob:\s*(\S+)$/m.exec(ci)?.[1];
     assert.ok(glob && pkg.scripts.test.endsWith(` ${glob}`), pkg.scripts.test);
     assert.equal(pkg.devDependencies['@ai-ecoverse/slicc-shared-web'].split('.')[0], '2');
@@ -148,8 +149,9 @@ describe('the repository', () => {
       encoding: 'utf8',
     });
     assert.equal(pack.status, 0, pack.stderr);
-    const files = JSON.parse(pack.stdout)[0]
-      .files.map((file) => file.path)
+    const packed = JSON.parse(pack.stdout);
+    const files = (Array.isArray(packed) ? packed[0] : packed[pkg.name]).files
+      .map((file) => file.path)
       .sort();
     const shipped = (pkg.files ?? []).flatMap((dir) =>
       readdirSync(join(root, dir)).map((name) => `${dir}/${name}`)
