@@ -149,8 +149,9 @@ describe('the repository', () => {
       encoding: 'utf8',
     });
     assert.equal(pack.status, 0, pack.stderr);
-    const files = JSON.parse(pack.stdout)[0]
-      .files.map((file) => file.path)
+    const packed = JSON.parse(pack.stdout);
+    const files = (Array.isArray(packed) ? packed[0] : packed[pkg.name]).files
+      .map((file) => file.path)
       .sort();
     const shipped = (pkg.files ?? []).flatMap((dir) =>
       readdirSync(join(root, dir)).map((name) => `${dir}/${name}`)
