@@ -92,7 +92,7 @@
     "release": "semantic-release"
   },
   "devDependencies": {
-    "@ai-ecoverse/slicc-cdp": "2.2.9",
+    "@ai-ecoverse/slicc-cdp": "2.5.0",
     "@ai-ecoverse/slicc-kernel": "1.195.0",
     "@ai-ecoverse/slicc-shared-web": "2.20.0",
     "@ai-ecoverse/wasm-bash": "5.3.0-23",
