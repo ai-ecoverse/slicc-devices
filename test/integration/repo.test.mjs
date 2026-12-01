@@ -36,7 +36,7 @@ describe('the repository', () => {
     assert.match(ci, /^ {6}node-version: '>=26\.13\.0 <27'$/m);
     const glob = /^\s*test-glob:\s*(\S+)$/m.exec(ci)?.[1];
     assert.ok(glob && pkg.scripts.test.endsWith(` ${glob}`), pkg.scripts.test);
-    assert.equal(pkg.devDependencies['@ai-ecoverse/slicc-shared-web'].split('.')[0], '2');
+    assert.equal(pkg.devDependencies['@ai-ecoverse/slicc-shared-web'].split('.')[0], '3');
   });
 
   it('pins every devDependency exactly', () => {
