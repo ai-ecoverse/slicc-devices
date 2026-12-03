@@ -30,6 +30,10 @@ describe('the repository', () => {
       assert.match(ci, new RegExp(`^  ${scope}: write$`, 'm'), scope);
     }
     assert.match(ci, /^ {2}actions: read$/m);
+    assert.match(
+      ci,
+      /^ {2}group: ci-\$\{\{ github\.event\.pull_request\.number \|\| github\.ref \}\}$/m
+    );
     assert.match(ci, /cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/);
     assert.match(ci, /^\s*review-prompt: \|\n\s+SLICC-DEVICES$/m);
     assert.match(ci, /^ {6}shards: 1$/m);
