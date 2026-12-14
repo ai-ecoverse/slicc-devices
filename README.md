@@ -9,6 +9,7 @@ serial request --vid 0x2e8a
 serial open serial1 --baud 115200
 printf 'print(1)\r\n' | sudo serial write serial1
 serial read serial1 --until 0d0a
+serial close serial1
 sudo picocom -b 115200 /dev/ttyACM0
 sudo esptool --port serial1 write-flash 0x1000 bootloader.bin 0x10000 app.bin
 ble notify ble1 heart_rate heart_rate_measurement
