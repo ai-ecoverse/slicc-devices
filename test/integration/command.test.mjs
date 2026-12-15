@@ -162,7 +162,7 @@ describe('serial on the kernel, with a fake navigator.serial', () => {
     assert.deepEqual(result, {
       status: 0,
       stdout: 'serial2\t0x0001:0x0002\n',
-      stderr: "serial: waiting for a click in seven's tab: choose a serial port\n",
+      stderr: "serial: waiting for a click in SLICC's tab: choose a serial port\n",
     });
     assert.deepEqual(
       hook.prompts.map(({ title, body }) => [title, body]),
@@ -178,7 +178,7 @@ describe('serial on the kernel, with a fake navigator.serial', () => {
       status: 1,
       stdout: '',
       stderr:
-        "serial: waiting for a click in seven's tab: choose a serial port\nserial: no serial port was chosen\n",
+        "serial: waiting for a click in SLICC's tab: choose a serial port\nserial: no serial port was chosen\n",
     });
     fakes.userActivation.isActive = true;
     fakes.serial.choose = () => undefined;
@@ -386,7 +386,7 @@ describe('serial on the kernel, with a fake navigator.serial', () => {
     ]);
   });
 
-  it('keeps a port it did not open open, and says the port was closed in seven', async () => {
+  it('keeps a port it did not open open, and says the port was closed in SLICC', async () => {
     await serial('open', 'serial1', '--baud', '57600');
     const view = await terminal(['serial', 'console', 'serial1', '--baud', '9600']);
     await view.until(/C-a C-x quits/);
@@ -507,7 +507,7 @@ describe('permissions', () => {
 });
 
 describe('outside SLICC', () => {
-  it('says it needs seven page when no page answers', async () => {
+  it('says it needs the SLICC page when no page answers', async () => {
     const bare = await boot();
     try {
       for (const args of [['list'], ['open', 'serial1'], ['read', 'serial1', '--follow']]) {
@@ -515,7 +515,7 @@ describe('outside SLICC', () => {
         assert.deepEqual(await bare.kernel.run(['serial', ...args], { cwd: '/tmp' }), {
           status: 1,
           stdout: '',
-          stderr: `serial: needs seven's page (no page answers ${kind})\n`,
+          stderr: `serial: needs SLICC's page (no page answers ${kind})\n`,
         });
       }
     } finally {

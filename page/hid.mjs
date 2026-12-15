@@ -1,10 +1,10 @@
 export const LIMIT = 64 * 1024;
-export const WAITING = "waiting for a click in seven's tab: choose a HID device";
-export const OFF = "HID devices are off in seven's settings";
+export const WAITING = "waiting for a click in SLICC's tab: choose a HID device";
+export const OFF = "HID devices are off in SLICC's settings";
 export const MISSING = 'this browser has no WebHID (use Chrome, Edge or Opera on a desktop)';
 export const CANCELLED = 'no HID device was chosen';
 export const LATE = 'nobody clicked within 5 min';
-export const UNCLICKED = "choosing a HID device needs a click in seven's tab";
+export const UNCLICKED = "choosing a HID device needs a click in SLICC's tab";
 
 const reading = Object.freeze({ group: 'plugdev', session: false });
 const writing = Object.freeze({ session: false });
@@ -248,7 +248,7 @@ function makeRegistry() {
 
 function shutError(entry) {
   if (entry.ended === 'seven')
-    return fail('InvalidStateError', `${entry.handle} was closed in seven`);
+    return fail('InvalidStateError', `${entry.handle} was closed in SLICC`);
   if (entry.ended === 'unplugged')
     return fail('InvalidStateError', `${entry.handle} was unplugged`);
   return fail('InvalidStateError', `${entry.handle} is not open (hid open ${entry.handle})`);

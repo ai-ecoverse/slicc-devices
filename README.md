@@ -2,7 +2,7 @@
 
 Talk to hardware from SLICC: serial boards (Arduino, Raspberry Pi Pico, ESP32), USB and HID devices, Bluetooth LE sensors and MIDI instruments. Commands such as `serial`, `usb`, `hid`, `ble`, `midi` and `esptool` drive them through the browser's own device APIs: Web Serial, WebUSB, WebHID, Web Bluetooth and Web MIDI. You need no native driver or helper app.
 
-A small bridge is needed because the [kernel](https://github.com/ai-ecoverse/slicc-kernel) runs commands in a worker, and workers have none of these APIs. So each command asks seven's page over `/dev/embedder`, and this package's page module answers there, in the tab where the browser's device chooser can open.
+A small bridge is needed because the [kernel](https://github.com/ai-ecoverse/slicc-kernel) runs commands in a worker, and workers have none of these APIs. So each command asks SLICC's page over `/dev/embedder`, and this package's page module answers there, in the tab where the browser's device chooser can open.
 
 ```sh
 serial request --vid 0x2e8a
@@ -33,16 +33,16 @@ They need Chrome, Edge or Opera on a desktop; in Firefox, Safari and any browser
 What you can rely on:
 
 - **You pick the device** in the browser's own chooser, or for MIDI in its one permission prompt. Nothing skips the chooser, neither an extension nor CDP, and there are no other prompts: none per agent, per session or per operation, and none for flashing.
-- **A click is needed.** The chooser opens only inside a user gesture. A `request` typed in a terminal opens it at once; when an agent asks, seven's tab shows a **Choose…** item to click. Cancel, or no click within 5 minutes, fails the request.
+- **A click is needed.** The chooser opens only inside a user gesture. A `request` typed in a terminal opens it at once; when an agent asks, SLICC's tab shows a **Choose…** item to click. Cancel, or no click within 5 minutes, fails the request.
 - **Reading is for the device's group:** `dialout` for serial, `plugdev` for USB and HID, `bluetooth` for BLE and `audio` for MIDI. The owner and every agent are in these groups.
 - **Writing needs root:** writes, control signals, resets, flashing and MIDI sends. An agent uses `sudo`, judged like any other command; the person's own terminal is root.
 - **Grants are the browser's;** the package keeps none of its own.
-- **Every kind has an off switch** in seven's settings. Off refuses that kind's requests and closes its open devices.
+- **Every kind has an off switch** in SLICC's settings. Off refuses that kind's requests and closes its open devices.
 - **Device data stays out of errors:** errors, progress lines and logs never carry the bytes read or written.
 
 ## Install
 
-In seven nothing needs installing: [slicc-bios](https://github.com/ai-ecoverse/slicc-bios#devices) bundles the page module and the commands. To add the commands yourself:
+In SLICC, nothing needs installing: [slicc-bios](https://github.com/ai-ecoverse/slicc-bios#devices) bundles the page module and the commands. To add the commands yourself:
 
 ```sh
 pnpm add -g @ai-ecoverse/slicc-devices
@@ -57,8 +57,8 @@ All six share these habits:
 
 - **Exit codes:** 0 on success; 1 on an error (`<cmd>: <message>`); 2 on a usage error; 130 when `^C` ends a read, watch or console. `--help` prints the help, `--version` the version.
 - **Numbers** take hex with `0x` or decimal.
-- **Handles** (`serial1`, `usb1`, `hid1`, `ble1`, `midi1`) are numbered as the page first sees each device and last while seven's tab is open; a device plugged back in usually gets its handle back.
-- **Progress**, such as `waiting for a click in seven's tab: choose a serial port`, goes to stderr.
+- **Handles** (`serial1`, `usb1`, `hid1`, `ble1`, `midi1`) are numbered as the page first sees each device and last while SLICC's tab is open; a device plugged back in usually gets its handle back.
+- **Progress**, such as `waiting for a click in SLICC's tab: choose a serial port`, goes to stderr.
 
 ## Serial
 
@@ -213,7 +213,7 @@ midi send <h> --hex "90 3c 7f"
 
 ## The page module
 
-seven wires this package for you. To embed the page module in another host, create one, with an optional off switch per kind (`enabled` for serial, `usbEnabled`, `hidEnabled`, `bleEnabled`, `midiEnabled`), and hand its parts to your `/dev/embedder` hook and your kernel:
+SLICC wires this package for you. To embed the page module in another host, create one, with an optional off switch per kind (`enabled` for serial, `usbEnabled`, `hidEnabled`, `bleEnabled`, `midiEnabled`), and hand its parts to your `/dev/embedder` hook and your kernel:
 
 ```js
 import { create } from '@ai-ecoverse/slicc-devices/page';
@@ -227,7 +227,7 @@ page.devices.nodes(kernel);
 - **`ports`** and **`devices.usb`**, **`.hid`**, **`.ble`**, **`.midi`** have `list()`, `close(handle)`, `closeAll()` and `watch(listener)`, for indicators and off switches.
 - **Plain ES modules**, no build step. A kind it doesn't know answers `ENOTSUP`.
 
-slicc-bios's [Requests from programs](https://github.com/ai-ecoverse/slicc-bios#requests-from-programs-devembedder) shows how seven wires it; [slicc-capture](https://github.com/ai-ecoverse/slicc-capture#install) is another page module built the same way.
+slicc-bios's [Requests from programs](https://github.com/ai-ecoverse/slicc-bios#requests-from-programs-devembedder) shows how SLICC wires it; [slicc-capture](https://github.com/ai-ecoverse/slicc-capture#install) is another page module built the same way.
 
 ## Where next
 

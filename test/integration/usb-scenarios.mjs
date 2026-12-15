@@ -146,7 +146,7 @@ export const rows = {
         dismissed: 'no USB device was chosen',
         late: 'nobody clicked within 5 min',
       },
-      lines: ["waiting for a click in seven's tab: choose a USB device"],
+      lines: ["waiting for a click in SLICC's tab: choose a USB device"],
       handle: 'usb1',
     },
   },
@@ -195,6 +195,41 @@ export const rows = {
         message: 'usb1 is claimed by agent:cone (usb claim --wait ...)',
         errno: 'EBUSY',
       },
+    },
+  },
+  pageClose: {
+    title:
+      'closing USB from SLICC names the app for pending and late claims without renaming the event source',
+    async run(deps) {
+      const { fake } = deps;
+      const { page, ask } = world(deps, { devices: [arduino(fake)] });
+      const claim = { handle: 'usb1', interface: 0 };
+      const lost = [];
+      page.devices.usb.watch((event) => {
+        if (event.type === 'claim-lost') lost.push(event.displacedBy);
+      });
+      await ask('usb.open', { handle: 'usb1' }, { stamp: agent });
+      await ask('usb.claim', claim, { stamp: agent });
+      const { promise: queued, resolve } = Promise.withResolvers();
+      const signal = new AbortController().signal;
+      const listen = signal.addEventListener.bind(signal);
+      signal.addEventListener = (...args) => {
+        listen(...args);
+        if (args[0] === 'abort') resolve();
+      };
+      const waiting = caught(
+        ask('usb.claim', { ...claim, wait: true }, { stamp: other, signal }),
+        fake
+      );
+      await queued;
+      await page.devices.usb.close('usb1');
+      const late = await caught(ask('usb.claim', claim, { stamp: agent }), fake);
+      return { waiting: (await waiting).message, late: late.message, lost };
+    },
+    expected: {
+      waiting: "usb close 'usb1' refused: held by SLICC (pass --force to override)",
+      late: 'usb1 was closed in SLICC',
+      lost: ['seven'],
     },
   },
   forceClose: {
@@ -366,12 +401,12 @@ export const rows = {
     expected: {
       refused: {
         name: 'NotAllowedError',
-        message: "USB devices are off in seven's settings",
+        message: "USB devices are off in SLICC's settings",
         errno: 'EACCES',
       },
       later: {
         name: 'NotAllowedError',
-        message: "USB devices are off in seven's settings",
+        message: "USB devices are off in SLICC's settings",
         errno: 'EACCES',
       },
     },
@@ -759,7 +794,7 @@ export const rows = {
       inn: {
         refused: {
           name: 'NotAllowedError',
-          message: "USB devices are off in seven's settings",
+          message: "USB devices are off in SLICC's settings",
           errno: 'EACCES',
         },
         opened: false,
@@ -769,14 +804,14 @@ export const rows = {
         controls: 0,
         reclaim: {
           name: 'NotAllowedError',
-          message: "USB devices are off in seven's settings",
+          message: "USB devices are off in SLICC's settings",
           errno: 'EACCES',
         },
       },
       out: {
         refused: {
           name: 'NotAllowedError',
-          message: "USB devices are off in seven's settings",
+          message: "USB devices are off in SLICC's settings",
           errno: 'EACCES',
         },
         opened: false,
@@ -786,14 +821,14 @@ export const rows = {
         controls: 0,
         reclaim: {
           name: 'NotAllowedError',
-          message: "USB devices are off in seven's settings",
+          message: "USB devices are off in SLICC's settings",
           errno: 'EACCES',
         },
       },
       control: {
         refused: {
           name: 'NotAllowedError',
-          message: "USB devices are off in seven's settings",
+          message: "USB devices are off in SLICC's settings",
           errno: 'EACCES',
         },
         opened: false,
@@ -803,14 +838,14 @@ export const rows = {
         controls: 1,
         reclaim: {
           name: 'NotAllowedError',
-          message: "USB devices are off in seven's settings",
+          message: "USB devices are off in SLICC's settings",
           errno: 'EACCES',
         },
       },
       follow: {
         refused: {
           name: 'NotAllowedError',
-          message: "USB devices are off in seven's settings",
+          message: "USB devices are off in SLICC's settings",
           errno: 'EACCES',
         },
         opened: false,
@@ -820,7 +855,7 @@ export const rows = {
         controls: 0,
         reclaim: {
           name: 'NotAllowedError',
-          message: "USB devices are off in seven's settings",
+          message: "USB devices are off in SLICC's settings",
           errno: 'EACCES',
         },
       },

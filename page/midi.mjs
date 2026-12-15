@@ -2,8 +2,8 @@ export const LIMIT = 64 * 1024;
 export const RECEIVE_BUFFER = 256;
 export const HALT_BUSY_MS = 1000;
 export const SEND_AHEAD_MS = 5000;
-export const WAITING = "waiting for the browser's MIDI permission prompt in seven's tab";
-export const OFF = "MIDI devices are off in seven's settings";
+export const WAITING = "waiting for the browser's MIDI permission prompt in SLICC's tab";
+export const OFF = "MIDI devices are off in SLICC's settings";
 export const MISSING = 'this browser has no Web MIDI (use Chrome, Edge or Opera on a desktop)';
 export const REFUSED = 'MIDI access was refused in the browser';
 export const SYSEX_NEED = 'sysex needs midi request --sysex';
@@ -287,7 +287,7 @@ function makeRegistry() {
 
 function shutError(entry) {
   if (entry.ended === 'seven')
-    return fail('InvalidStateError', `${entry.handle} was closed in seven`);
+    return fail('InvalidStateError', `${entry.handle} was closed in SLICC`);
   if (entry.ended === 'unplugged')
     return fail('InvalidStateError', `${entry.handle} was unplugged`);
   return fail('InvalidStateError', `${entry.handle} is not open (midi open ${entry.handle})`);

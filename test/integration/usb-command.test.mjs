@@ -133,12 +133,12 @@ describe('usb on the kernel, with a fake navigator.usb', () => {
     assert.match(result.stderr, /usb\.reset is not allowed for this user/);
   });
 
-  it("says when seven's page does not answer", async () => {
+  it("says when SLICC's page does not answer", async () => {
     const alone = await createNodeAlone();
     try {
       const result = await alone.kernel.run(['usb', 'list'], { cwd: '/tmp' });
       assert.equal(result.status, 1);
-      assert.match(result.stderr, /needs seven's page \(no page answers usb\.list\)/);
+      assert.match(result.stderr, /needs SLICC's page \(no page answers usb\.list\)/);
     } finally {
       alone.close();
     }

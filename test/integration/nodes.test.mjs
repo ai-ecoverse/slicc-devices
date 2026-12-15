@@ -165,7 +165,7 @@ describe('serial device nodes on the kernel, with a fake navigator.serial', () =
     assert.deepEqual(await run(['serial', 'request', '--vid', '0x0403']), {
       status: 0,
       stdout: 'serial2\t0x0403:0x6001\t/dev/ttyUSB0\n',
-      stderr: "serial: waiting for a click in seven's tab: choose a serial port\n",
+      stderr: "serial: waiting for a click in SLICC's tab: choose a serial port\n",
     });
     fakes.serial.plug(new FakeSerialPort({ usbVendorId: 0x1a86, usbProductId: 0x7523 }));
     assert.deepEqual(await run(['serial', 'list']), {
@@ -304,7 +304,7 @@ describe('serial device nodes on the kernel, with a fake navigator.serial', () =
     const closing = page.ports.close('serial1');
     release();
     await closing;
-    assert.equal((await flashing).message, 'serial1 was closed in seven');
+    assert.equal((await flashing).message, 'serial1 was closed in SLICC');
   });
 
   it('shows a USB port in /sys/class/tty as pyserial walks it, with its ids', async () => {
@@ -377,7 +377,7 @@ describe('serial device nodes on the kernel, with a fake navigator.serial', () =
     });
   });
 
-  it('hangs up an open node on Close in seven and on the switch, and refuses it while off', async () => {
+  it('hangs up an open node on Close in SLICC and on the switch, and refuses it while off', async () => {
     const [port] = world([new FakeSerialPort(FTDI, { boot: 'hello' })]);
     await settled();
     let reading = run(['cat', '/dev/ttyUSB0'], { user: 'cone' });

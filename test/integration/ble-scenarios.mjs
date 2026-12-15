@@ -174,7 +174,7 @@ export const rows = {
         dismissed: 'no Bluetooth device was chosen',
         late: 'nobody clicked within 5 min',
       },
-      lines: ["waiting for a click in seven's tab: choose a Bluetooth device"],
+      lines: ["waiting for a click in SLICC's tab: choose a Bluetooth device"],
       handle: 'ble1',
     },
   },
@@ -517,6 +517,21 @@ export const rows = {
       connects: 2,
     },
   },
+  pageClose: {
+    title: 'closing from the SLICC tab names the app in the pending connect error',
+    async run(deps) {
+      const { fake } = deps;
+      const { board, release, entered } = gated(fake);
+      const { page, ask } = world(deps, { devices: [board] });
+      const opening = caught(ask('ble.connect', { handle: 'ble1' }, { stamp: typist }), fake);
+      await entered;
+      const closing = page.devices.ble.close('ble1');
+      release();
+      await closing;
+      return opening;
+    },
+    expected: { name: 'InvalidStateError', message: 'ble1 was closed in SLICC', errno: 'EIO' },
+  },
   switchDuringConnect: {
     title: 'closeAll during a pending connect fails it with the switch off',
     async run(deps) {
@@ -540,12 +555,12 @@ export const rows = {
     expected: {
       refused: {
         name: 'NotAllowedError',
-        message: "Bluetooth devices are off in seven's settings",
+        message: "Bluetooth devices are off in SLICC's settings",
         errno: 'EACCES',
       },
       later: {
         name: 'NotAllowedError',
-        message: "Bluetooth devices are off in seven's settings",
+        message: "Bluetooth devices are off in SLICC's settings",
         errno: 'EACCES',
       },
     },
@@ -577,7 +592,7 @@ export const rows = {
     },
     expected: {
       name: 'NotAllowedError',
-      message: "Bluetooth devices are off in seven's settings",
+      message: "Bluetooth devices are off in SLICC's settings",
       errno: 'EACCES',
     },
   },
@@ -657,7 +672,7 @@ export const rows = {
     expected: {
       refused: {
         name: 'NotAllowedError',
-        message: "Bluetooth devices are off in seven's settings",
+        message: "Bluetooth devices are off in SLICC's settings",
         errno: 'EACCES',
       },
       notifying: false,
@@ -1015,7 +1030,7 @@ export const rows = {
     },
     expected: {
       name: 'NotAllowedError',
-      message: "Bluetooth devices are off in seven's settings",
+      message: "Bluetooth devices are off in SLICC's settings",
       errno: 'EACCES',
     },
   },
@@ -1193,7 +1208,7 @@ export const rows = {
     },
     expected: {
       name: 'NotAllowedError',
-      message: "Bluetooth devices are off in seven's settings",
+      message: "Bluetooth devices are off in SLICC's settings",
       errno: 'EACCES',
     },
   },

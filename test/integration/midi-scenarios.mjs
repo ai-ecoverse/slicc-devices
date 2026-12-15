@@ -163,7 +163,7 @@ export const rows = {
       };
     },
     expected: {
-      lines: ["waiting for the browser's MIDI permission prompt in seven's tab"],
+      lines: ["waiting for the browser's MIDI permission prompt in SLICC's tab"],
       ports: [
         { handle: 'midi1', id: 'in-1', type: 'input', name: 'IAC Driver Bus 1' },
         { handle: 'midi2', id: 'out-1', type: 'output', name: 'IAC Driver Bus 1' },
@@ -183,7 +183,7 @@ export const rows = {
       return { lines, calls: midi.calls.length };
     },
     expected: {
-      lines: ["waiting for the browser's MIDI permission prompt in seven's tab"],
+      lines: ["waiting for the browser's MIDI permission prompt in SLICC's tab"],
       calls: 1,
     },
   },
@@ -537,6 +537,22 @@ export const rows = {
       opened: false,
     },
   },
+  pageClose: {
+    title: 'closing from the SLICC tab names the app in the pending open error',
+    async run(deps) {
+      const { fake } = deps;
+      const { port, release, entered } = gated(fake, { id: 'in-1', type: 'input', name: 'Pad' });
+      const { page, ask } = world(deps, { inputs: [port], outputs: [] });
+      await ask('midi.request', {}, { stamp: typist });
+      const opening = caught(ask('midi.open', { handle: 'midi1' }, { stamp: typist }), fake);
+      await entered;
+      const closing = page.devices.midi.close('midi1');
+      release();
+      await closing;
+      return opening;
+    },
+    expected: { name: 'InvalidStateError', message: 'midi1 was closed in SLICC', errno: 'EIO' },
+  },
   switchDuringOpen: {
     title: 'closeAll during a pending open fails it with the switch off',
     async run(deps) {
@@ -567,12 +583,12 @@ export const rows = {
     expected: {
       refused: {
         name: 'NotAllowedError',
-        message: "MIDI devices are off in seven's settings",
+        message: "MIDI devices are off in SLICC's settings",
         errno: 'EACCES',
       },
       later: {
         name: 'NotAllowedError',
-        message: "MIDI devices are off in seven's settings",
+        message: "MIDI devices are off in SLICC's settings",
         errno: 'EACCES',
       },
     },
@@ -600,7 +616,7 @@ export const rows = {
     },
     expected: {
       name: 'NotAllowedError',
-      message: "MIDI devices are off in seven's settings",
+      message: "MIDI devices are off in SLICC's settings",
       errno: 'EACCES',
     },
   },
@@ -634,7 +650,7 @@ export const rows = {
     },
     expected: {
       name: 'NotAllowedError',
-      message: "MIDI devices are off in seven's settings",
+      message: "MIDI devices are off in SLICC's settings",
       errno: 'EACCES',
     },
   },
@@ -665,7 +681,7 @@ export const rows = {
     },
     expected: {
       name: 'NotAllowedError',
-      message: "MIDI devices are off in seven's settings",
+      message: "MIDI devices are off in SLICC's settings",
       errno: 'EACCES',
     },
   },
@@ -720,7 +736,7 @@ export const rows = {
     },
     expected: {
       name: 'NotAllowedError',
-      message: "MIDI devices are off in seven's settings",
+      message: "MIDI devices are off in SLICC's settings",
       errno: 'EACCES',
     },
   },
