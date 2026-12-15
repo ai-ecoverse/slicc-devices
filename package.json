@@ -1,7 +1,7 @@
 {
   "name": "@ai-ecoverse/slicc-devices",
   "version": "0.0.0",
-  "description": "serial, usb, hid, ble and midi for SLICC, through seven's page and the browser's device APIs",
+  "description": "Serial, USB, HID, BLE and MIDI for SLICC through the browser's device APIs",
   "type": "module",
   "license": "Apache-2.0",
   "repository": {

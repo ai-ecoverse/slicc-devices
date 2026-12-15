@@ -5,12 +5,12 @@ import { create as createUsb, kinds as usbKinds } from './usb.mjs';
 
 export const LIMIT = 4 * 1024 * 1024;
 export const BUFFER = 1024 * 1024;
-export const WAITING = "waiting for a click in seven's tab: choose a serial port";
-export const OFF = "serial ports are off in seven's settings";
+export const WAITING = "waiting for a click in SLICC's tab: choose a serial port";
+export const OFF = "serial ports are off in SLICC's settings";
 export const MISSING = 'this browser has no Web Serial (use Chrome, Edge or Opera on a desktop)';
 export const CANCELLED = 'no serial port was chosen';
 export const LATE = 'nobody clicked within 5 min';
-export const UNCLICKED = "choosing a serial port needs a click in seven's tab";
+export const UNCLICKED = "choosing a serial port needs a click in SLICC's tab";
 
 const CHUNK = 65536;
 const TIMEOUT = 1000;
@@ -283,7 +283,7 @@ function hang(entry, why) {
 
 function shutError(entry) {
   if (entry.ended === 'seven')
-    return fail('InvalidStateError', `${entry.handle} was closed in seven`);
+    return fail('InvalidStateError', `${entry.handle} was closed in SLICC`);
   if (entry.ended === 'unplugged')
     return fail('InvalidStateError', `${entry.handle} was unplugged`);
   return fail(
@@ -759,7 +759,7 @@ async function takeOver(registry, entry, stamp) {
 function stopped(entry, why) {
   if (why === 'request') return fail('AbortError', 'the request was cancelled');
   if (why === 'unplugged') return fail('InvalidStateError', `${entry.handle} was unplugged`);
-  if (why === 'seven') return fail('InvalidStateError', `${entry.handle} was closed in seven`);
+  if (why === 'seven') return fail('InvalidStateError', `${entry.handle} was closed in SLICC`);
   return fail('InvalidStateError', `${entry.handle} was closed`);
 }
 

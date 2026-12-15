@@ -151,12 +151,12 @@ describe('ble on the kernel, with a fake navigator.bluetooth', () => {
     assert.match(result.stderr, /ble\.write is not allowed for this user/);
   });
 
-  it("says when seven's page does not answer", async () => {
+  it("says when SLICC's page does not answer", async () => {
     const alone = await createNodeAlone();
     try {
       const result = await alone.kernel.run(['ble', 'list'], { cwd: '/tmp' });
       assert.equal(result.status, 1);
-      assert.match(result.stderr, /needs seven's page \(no page answers ble\.list\)/);
+      assert.match(result.stderr, /needs SLICC's page \(no page answers ble\.list\)/);
     } finally {
       alone.close();
     }

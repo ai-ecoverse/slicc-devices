@@ -222,9 +222,9 @@ export function reason(error, kind) {
     /does not answer |no page answers /.test(message) &&
     !/^slicc-devices /.test(message)
   )
-    return `needs seven's page (no page answers ${kind})`;
+    return `needs SLICC's page (no page answers ${kind})`;
   if (error?.code === 'ENOENT' && /\/dev\/embedder/.test(message))
-    return `needs seven's page (no page answers ${kind})`;
+    return `needs SLICC's page (no page answers ${kind})`;
   return message;
 }
 

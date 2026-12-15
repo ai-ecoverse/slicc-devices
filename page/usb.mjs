@@ -1,10 +1,10 @@
 export const LIMIT = 4 * 1024 * 1024;
-export const WAITING = "waiting for a click in seven's tab: choose a USB device";
-export const OFF = "USB devices are off in seven's settings";
+export const WAITING = "waiting for a click in SLICC's tab: choose a USB device";
+export const OFF = "USB devices are off in SLICC's settings";
 export const MISSING = 'this browser has no WebUSB (use Chrome, Edge or Opera on a desktop)';
 export const CANCELLED = 'no USB device was chosen';
 export const LATE = 'nobody clicked within 5 min';
-export const UNCLICKED = "choosing a USB device needs a click in seven's tab";
+export const UNCLICKED = "choosing a USB device needs a click in SLICC's tab";
 
 const reading = Object.freeze({ group: 'plugdev', session: false });
 const writing = Object.freeze({ session: false });
@@ -378,14 +378,14 @@ function makeClaims() {
       }
       return others;
     },
-    displace(handle, { reason, displacedBy, displaced }) {
+    displace(handle, { reason, displacedBy, displaced, label = displacedBy }) {
       const prefix = `${handle}:`;
       for (const [key, queue] of [...waiters]) {
         if (!key.startsWith(prefix)) continue;
         waiters.delete(key);
         for (const waiter of queue) {
           try {
-            waiter.reject(refused(handle, displacedBy, reason));
+            waiter.reject(refused(handle, label, reason));
           } catch {}
         }
       }
@@ -413,7 +413,12 @@ function makeClaims() {
       }
     },
     dropAll(handle) {
-      this.displace(handle, { reason: 'close', displacedBy: 'seven', displaced: list(handle) });
+      this.displace(handle, {
+        reason: 'close',
+        displacedBy: 'seven',
+        label: 'SLICC',
+        displaced: list(handle),
+      });
     },
   };
 }
@@ -503,7 +508,7 @@ function makeRegistry(broker) {
 
 function shutError(entry) {
   if (entry.ended === 'seven')
-    return fail('InvalidStateError', `${entry.handle} was closed in seven`);
+    return fail('InvalidStateError', `${entry.handle} was closed in SLICC`);
   if (entry.ended === 'unplugged')
     return fail('InvalidStateError', `${entry.handle} was unplugged`);
   return fail('InvalidStateError', `${entry.handle} is not open (usb open ${entry.handle})`);

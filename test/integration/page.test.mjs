@@ -35,6 +35,29 @@ beforeEach(() => {
 });
 
 describe('the page module in Node', () => {
+  it('names the SLICC tab when the browser requires a fresh click', async () => {
+    const activation = () => false;
+    const page = devices.create({
+      navigator: {
+        serial: new fake.FakeSerial({ activation }),
+        usb: new fake.FakeUSB({ activation }),
+        hid: new fake.FakeHID({ activation }),
+        bluetooth: new fake.FakeBluetooth({ activation }),
+      },
+    });
+    for (const [kind, device, filters] of [
+      ['serial', 'a serial port', []],
+      ['usb', 'a USB device', [{ vendorId: 1 }]],
+      ['hid', 'a HID device', [{ vendorId: 1 }]],
+      ['ble', 'a Bluetooth device', [{ services: ['heart_rate'] }]],
+    ]) {
+      await assert.rejects(page.handle(fake.request(`${kind}.request`, { filters })), {
+        name: 'NotAllowedError',
+        message: `choosing ${device} needs a click in SLICC's tab`,
+      });
+    }
+  });
+
   for (const [name, row] of Object.entries(rows)) {
     it(row.title, async () => {
       assert.deepEqual(await row.run({ devices, fake }), row.expected, name);

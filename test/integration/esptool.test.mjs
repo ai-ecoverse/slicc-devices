@@ -312,7 +312,7 @@ describe('esptool on the kernel, with a fake ESP ROM loader', () => {
     assert.equal(result.stdout, MAC);
     assert.match(
       result.stderr,
-      /^esptool: waiting for a click in seven's tab: choose a serial port\nesptool: /
+      /^esptool: waiting for a click in SLICC's tab: choose a serial port\nesptool: /
     );
     assert.deepEqual(kinds(), ['serial.request', 'serial.esptool']);
     assert.deepEqual(hook.requests[0].options, {
@@ -359,7 +359,7 @@ describe('esptool on the kernel, with a fake ESP ROM loader', () => {
 });
 
 describe('outside SLICC', () => {
-  it('says it needs seven page when no page answers', async () => {
+  it('says it needs the SLICC page when no page answers', async () => {
     const bare = await boot();
     try {
       for (const [args, kind] of [
@@ -369,7 +369,7 @@ describe('outside SLICC', () => {
         assert.deepEqual(await bare.kernel.run(['esptool', ...args], { cwd: '/tmp' }), {
           status: 1,
           stdout: '',
-          stderr: `esptool: needs seven's page (no page answers ${kind})\n`,
+          stderr: `esptool: needs SLICC's page (no page answers ${kind})\n`,
         });
       }
     } finally {

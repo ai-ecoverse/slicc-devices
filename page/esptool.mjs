@@ -344,7 +344,7 @@ export function cleaned(message) {
 export function halted(handle, why, synced) {
   if (why === 'request') return fail('AbortError', 'the request was cancelled');
   if (why === 'unplugged') return fail('InvalidStateError', `${handle} was unplugged`);
-  const where = why === 'seven' ? `${handle} was closed in seven` : `${handle} was closed`;
+  const where = why === 'seven' ? `${handle} was closed in SLICC` : `${handle} was closed`;
   if (!synced) return fail('InvalidStateError', where);
   return fail(
     'InvalidStateError',

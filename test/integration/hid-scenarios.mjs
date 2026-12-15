@@ -170,7 +170,7 @@ export const rows = {
         dismissed: 'no HID device was chosen',
         late: 'nobody clicked within 5 min',
       },
-      lines: ["waiting for a click in seven's tab: choose a HID device"],
+      lines: ["waiting for a click in SLICC's tab: choose a HID device"],
       handle: 'hid1',
     },
   },
@@ -431,6 +431,21 @@ export const rows = {
     },
     expected: { handle: 'hid1', opened: false, devices: ['hid1'] },
   },
+  pageClose: {
+    title: 'closing from the SLICC tab names the app in the pending open error',
+    async run(deps) {
+      const { fake } = deps;
+      const { board, release, entered } = gated(fake);
+      const { page, ask } = world(deps, { devices: [board] });
+      const opening = caught(ask('hid.open', { handle: 'hid1' }, { stamp: typist }), fake);
+      await entered;
+      const closing = page.devices.hid.close('hid1');
+      release();
+      await closing;
+      return opening;
+    },
+    expected: { name: 'InvalidStateError', message: 'hid1 was closed in SLICC', errno: 'EIO' },
+  },
   switchDuringOpen: {
     title: 'closeAll during a pending open fails it with the switch off',
     async run(deps) {
@@ -454,12 +469,12 @@ export const rows = {
     expected: {
       refused: {
         name: 'NotAllowedError',
-        message: "HID devices are off in seven's settings",
+        message: "HID devices are off in SLICC's settings",
         errno: 'EACCES',
       },
       later: {
         name: 'NotAllowedError',
-        message: "HID devices are off in seven's settings",
+        message: "HID devices are off in SLICC's settings",
         errno: 'EACCES',
       },
     },
@@ -487,7 +502,7 @@ export const rows = {
     },
     expected: {
       name: 'NotAllowedError',
-      message: "HID devices are off in seven's settings",
+      message: "HID devices are off in SLICC's settings",
       errno: 'EACCES',
     },
   },
@@ -511,7 +526,7 @@ export const rows = {
     },
     expected: {
       name: 'NotAllowedError',
-      message: "HID devices are off in seven's settings",
+      message: "HID devices are off in SLICC's settings",
       errno: 'EACCES',
     },
   },
@@ -717,7 +732,7 @@ export const rows = {
     },
     expected: {
       name: 'NotAllowedError',
-      message: "HID devices are off in seven's settings",
+      message: "HID devices are off in SLICC's settings",
       errno: 'EACCES',
     },
   },

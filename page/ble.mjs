@@ -1,12 +1,12 @@
 export const LIMIT = 512;
 export const NOTIFY_BUFFER = 64;
 export const HALT_BUSY_MS = 1000;
-export const WAITING = "waiting for a click in seven's tab: choose a Bluetooth device";
-export const OFF = "Bluetooth devices are off in seven's settings";
+export const WAITING = "waiting for a click in SLICC's tab: choose a Bluetooth device";
+export const OFF = "Bluetooth devices are off in SLICC's settings";
 export const MISSING = 'this browser has no Web Bluetooth (use Chrome, Edge or Opera on a desktop)';
 export const CANCELLED = 'no Bluetooth device was chosen';
 export const LATE = 'nobody clicked within 5 min';
-export const UNCLICKED = "choosing a Bluetooth device needs a click in seven's tab";
+export const UNCLICKED = "choosing a Bluetooth device needs a click in SLICC's tab";
 const QUIET = 250;
 
 const reading = Object.freeze({ group: 'bluetooth', session: false });
@@ -537,7 +537,7 @@ function hearDevice(registry, entry) {
 
 function shutError(entry) {
   if (entry.ended === 'seven')
-    return fail('InvalidStateError', `${entry.handle} was closed in seven`);
+    return fail('InvalidStateError', `${entry.handle} was closed in SLICC`);
   if (entry.ended === 'unplugged')
     return fail('InvalidStateError', `${entry.handle} was disconnected`);
   return fail(

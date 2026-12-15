@@ -104,7 +104,7 @@ describe('midi on the kernel, with a fake navigator.requestMIDIAccess', () => {
     assert.deepEqual(await run(['midi', 'request'], { tags: [typist] }), {
       status: 0,
       stdout: 'midi1\tin\tApple IAC Driver Bus 1\nmidi2\tout\tApple IAC Driver Bus 1\n',
-      stderr: "midi: waiting for the browser's MIDI permission prompt in seven's tab\n",
+      stderr: "midi: waiting for the browser's MIDI permission prompt in SLICC's tab\n",
     });
     assert.deepEqual(await midi('list'), {
       status: 0,
@@ -185,12 +185,12 @@ describe('midi on the kernel, with a fake navigator.requestMIDIAccess', () => {
     ]);
   });
 
-  it("says when seven's page does not answer", async () => {
+  it("says when SLICC's page does not answer", async () => {
     const alone = await createNodeAlone();
     try {
       const result = await alone.kernel.run(['midi', 'list'], { cwd: '/tmp' });
       assert.equal(result.status, 1);
-      assert.match(result.stderr, /needs seven's page \(no page answers midi\.list\)/);
+      assert.match(result.stderr, /needs SLICC's page \(no page answers midi\.list\)/);
     } finally {
       alone.close();
     }

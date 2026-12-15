@@ -168,7 +168,7 @@ export const rows = {
       },
       off: {
         name: 'NotAllowedError',
-        message: "serial ports are off in seven's settings",
+        message: "serial ports are off in SLICC's settings",
         errno: 'EACCES',
       },
       unknown: {
@@ -222,7 +222,7 @@ export const rows = {
     expected: {
       typed: { said: [], prompt: null },
       agent: {
-        said: ["waiting for a click in seven's tab: choose a serial port"],
+        said: ["waiting for a click in SLICC's tab: choose a serial port"],
         prompt: {
           title: 'Choose a serial port',
           body: "The agent cone wants to use a serial port. Click Choose, then pick it in the browser's list.",
@@ -233,7 +233,7 @@ export const rows = {
           late: 'nobody clicked within 5 min',
         },
       },
-      stale: ["waiting for a click in seven's tab: choose a serial port"],
+      stale: ["waiting for a click in SLICC's tab: choose a serial port"],
       anonymous:
         "A program wants to use a serial port. Click Choose, then pick it in the browser's list.",
       got: { handle: 'serial2', usbVendorId: 0x303a, usbProductId: 0x1001, open: false },
@@ -646,7 +646,7 @@ export const rows = {
     },
   },
   close: {
-    title: 'closes, closing a closed port succeeds, and a port closed in seven fails later writes',
+    title: 'closes, closing a closed port succeeds, and a port closed in SLICC fails later writes',
     async run(deps) {
       const { fake } = deps;
       const port = new fake.FakeSerialPort({});
@@ -696,7 +696,7 @@ export const rows = {
         errno: 'EIO',
       },
       follow: 'bye',
-      late: { name: 'InvalidStateError', message: 'serial1 was closed in seven', errno: 'EIO' },
+      late: { name: 'InvalidStateError', message: 'serial1 was closed in SLICC', errno: 'EIO' },
       reopened: { text: '' },
       open: [],
       events: [
@@ -863,7 +863,7 @@ export const rows = {
     expected: {
       opened: {
         name: 'NotAllowedError',
-        message: "serial ports are off in seven's settings",
+        message: "serial ports are off in SLICC's settings",
         errno: 'EACCES',
       },
       open: [],
@@ -909,7 +909,7 @@ export const rows = {
     expected: {
       requested: {
         name: 'NotAllowedError',
-        message: "serial ports are off in seven's settings",
+        message: "serial ports are off in SLICC's settings",
         errno: 'EACCES',
       },
       whileOff: [],
@@ -1084,7 +1084,7 @@ export const rows = {
     expected: {
       late: {
         name: 'InvalidStateError',
-        message: 'serial1 was closed in seven',
+        message: 'serial1 was closed in SLICC',
         errno: 'EIO',
       },
       reopen: { text: '' },

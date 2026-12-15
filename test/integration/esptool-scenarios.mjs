@@ -366,7 +366,7 @@ export const rows = {
         message: 'serial1 is in use by esptool',
         errno: 'EBUSY',
       },
-      result: { name: 'InvalidStateError', message: 'serial1 was closed in seven', errno: 'EIO' },
+      result: { name: 'InvalidStateError', message: 'serial1 was closed in SLICC', errno: 'EIO' },
       seen: 0,
       opens: 0,
       events: [],
@@ -409,7 +409,7 @@ export const rows = {
       };
     },
     expected: {
-      result: { name: 'InvalidStateError', message: 'serial1 was closed in seven', errno: 'EIO' },
+      result: { name: 'InvalidStateError', message: 'serial1 was closed in SLICC', errno: 'EIO' },
       seen: 0,
       calls: ['open', 'close'],
       closed: true,
@@ -453,7 +453,7 @@ export const rows = {
     },
     expected: {
       reached: true,
-      result: { name: 'InvalidStateError', message: 'serial1 was closed in seven', errno: 'EIO' },
+      result: { name: 'InvalidStateError', message: 'serial1 was closed in SLICC', errno: 'EIO' },
       seen: 0,
       opens: 0,
       events: [],
@@ -563,7 +563,7 @@ export const rows = {
     },
   },
   close: {
-    title: 'Close in seven aborts a write and says the chip stays in its bootloader',
+    title: 'Close in SLICC aborts a write and says the chip stays in its bootloader',
     async run(deps) {
       return midWrite(deps, (b) => b.page.ports.close('serial1'));
     },
@@ -571,7 +571,7 @@ export const rows = {
       reached: true,
       result: {
         name: 'InvalidStateError',
-        message: `serial1 was closed in seven; the chip stays in its bootloader ${HINT}`,
+        message: `serial1 was closed in SLICC; the chip stays in its bootloader ${HINT}`,
         errno: 'EIO',
       },
       events: [
@@ -596,7 +596,7 @@ export const rows = {
       reached: true,
       result: {
         name: 'InvalidStateError',
-        message: `serial1 was closed in seven; the chip stays in its bootloader ${HINT}`,
+        message: `serial1 was closed in SLICC; the chip stays in its bootloader ${HINT}`,
         errno: 'EIO',
       },
       events: [
@@ -608,7 +608,7 @@ export const rows = {
       closed: true,
       after: {
         name: 'NotAllowedError',
-        message: "serial ports are off in seven's settings",
+        message: "serial ports are off in SLICC's settings",
         errno: 'EACCES',
       },
     },
