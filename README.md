@@ -1,5 +1,7 @@
 # slicc-devices
 
+![Sliccy, a felt ice-cream cone, is pulled along by three small gadgets on leads](https://raw.githubusercontent.com/ai-ecoverse/slicc-devices/main/docs/hero.webp)
+
 Talk to hardware from SLICC: serial boards (Arduino, Raspberry Pi Pico, ESP32), USB and HID devices, Bluetooth LE sensors and MIDI instruments. Commands such as `serial`, `usb`, `hid`, `ble`, `midi` and `esptool` drive them through the browser's own device APIs: Web Serial, WebUSB, WebHID, Web Bluetooth and Web MIDI. You need no native driver or helper app.
 
 A small bridge is needed because the [kernel](https://github.com/ai-ecoverse/slicc-kernel) runs commands in a worker, and workers have none of these APIs. So each command asks SLICC's page over `/dev/embedder`, and this package's page module answers there, in the tab where the browser's device chooser can open.
