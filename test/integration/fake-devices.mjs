@@ -76,6 +76,7 @@ export class FakeSerialPort extends EventTarget {
       };
       return got;
     };
+    this.device?.line({ dataTerminalReady: true, requestToSend: true });
     if (this.boot != null) this.feed(this.boot);
   }
 
@@ -108,6 +109,7 @@ export class FakeSerialPort extends EventTarget {
     try {
       await this.writable?.abort();
     } catch {}
+    this.device?.line({ dataTerminalReady: false, requestToSend: false });
     this.readable = null;
     this.writable = null;
     this.feeder = null;

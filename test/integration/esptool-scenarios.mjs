@@ -1,13 +1,14 @@
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const BOARD = { usbVendorId: 0x10c4, usbProductId: 0xea60 };
+const JTAG = { usbVendorId: 0x303a, usbProductId: 0x1001 };
 const HINT = '(press RESET, or esptool --port serial1 run)';
 
 function bench(
   { devices, fake, esp },
-  { chip = 'ESP32', silent = false, enabled, esptool, clock = () => Date.now() } = {}
+  { chip = 'ESP32', silent = false, jtag = false, enabled, esptool, clock = () => Date.now() } = {}
 ) {
-  const device = new esp.FakeEsp({ chip, silent });
-  const port = new fake.FakeSerialPort(BOARD, { device });
+  const device = new esp.FakeEsp({ chip, silent, jtag });
+  const port = new fake.FakeSerialPort(jtag ? JTAG : BOARD, { device });
   const serial = new fake.FakeSerial({ ports: [port] });
   const overrides = { navigator: { serial } };
   if (enabled) overrides.enabled = enabled;
@@ -319,6 +320,125 @@ export const rows = {
       ],
       closed: true,
       open: [],
+    },
+  },
+  reset: {
+    title:
+      'every run resets the chip once into its bootloader and once back into its app, over a USB-UART bridge and USB-Serial-JTAG, also after a baud change, a wrong --chip and an unknown chip',
+    async run(deps) {
+      const end = async (setup, options) => {
+        const b = bench(deps, setup);
+        const { text, message } = await reply(b.tool({ op: 'run', ...options }), deps.fake);
+        const { resets, booted, mode } = b.device;
+        const bauds = b.port.calls
+          .filter(([name]) => name === 'open')
+          .map(([, options]) => options.baudRate);
+        return { said: text ?? message, bauds, resets, booted, mode };
+      };
+      const native = { chip: 'ESP32S3', jtag: true };
+      return {
+        bridge: await end({}),
+        bridgeFast: await end({}, { baud: 460800 }),
+        bridgeWrong: await end({}, { chip: 'esp32s3' }),
+        bridgeUnknown: await end({ chip: 'unknown' }),
+        jtag: await end(native),
+        jtagFast: await end(native, { baud: 460800 }),
+        jtagWrong: await end(native, { chip: 'esp32' }),
+        jtagUnknown: await end({ ...native, chip: 'unknown' }),
+      };
+    },
+    expected: (() => {
+      const app = { resets: 2, booted: 1, mode: 'app' };
+      const ran = { said: 'running app\n', bauds: [115200], ...app };
+      const fast = { ...ran, bauds: [115200, 460800] };
+      const unknown = {
+        ...ran,
+        said: 'Unexpected CHIP magic value 0xdecafbad. Failed to autodetect chip type.',
+      };
+      return {
+        bridge: ran,
+        bridgeFast: fast,
+        bridgeWrong: { ...ran, said: 'this chip is ESP32, not esp32s3 (wrong --chip?)' },
+        bridgeUnknown: unknown,
+        jtag: ran,
+        jtagFast: fast,
+        jtagWrong: { ...ran, said: 'this chip is ESP32-S3, not esp32 (wrong --chip?)' },
+        jtagUnknown: unknown,
+      };
+    })(),
+  },
+  verify: {
+    title:
+      "write_flash fails when the chip's own MD5 differs from the firmware's, and no digest is in a progress line",
+    async run(deps) {
+      const b = bench(deps);
+      const data = image(4096, 11);
+      const write = () =>
+        reply(
+          b.tool(
+            { op: 'write_flash', segments: [{ address: 0x10000, size: data.length }] },
+            { body: deps.fake.bytes(data) }
+          ),
+          deps.fake
+        );
+      let worn = false;
+      b.device.pause = (op, device) => {
+        if (op !== deps.esp.OP.flashMd5) return null;
+        if (worn) device.flash[0x10000] ^= 1;
+        return sleep(600);
+      };
+      const good = await write();
+      worn = true;
+      return {
+        good,
+        bad: await write(),
+        digests: b.lines.filter(([, line]) => /[0-9a-f]{32}/i.test(line)),
+      };
+    },
+    expected: {
+      good: { text: 'flash written\n' },
+      bad: {
+        name: 'OperationError',
+        message: 'MD5 of file does not match data in flash!',
+        errno: 'EIO',
+      },
+      digests: [],
+    },
+  },
+  garbled: {
+    title:
+      "read_flash fails when what arrived differs from the chip's MD5, or no MD5 arrives, with no digest or data in the error",
+    async run(deps) {
+      const read = async (garble) => {
+        const b = bench(deps);
+        const send = b.device.send.bind(b.device);
+        b.device.send = (bytes) => send(garble(bytes));
+        const result = await reply(
+          b.tool({ op: 'read_flash', address: 0x1000, size: 64 }),
+          deps.fake
+        );
+        return { ...result, mode: b.device.mode };
+      };
+      return {
+        flipped: await read((bytes) =>
+          bytes.length === 64 ? bytes.map((byte) => byte ^ 1) : bytes
+        ),
+        cut: await read((bytes) => (bytes.length === 16 ? bytes.subarray(1) : bytes)),
+      };
+    },
+    expected: {
+      flipped: {
+        name: 'OperationError',
+        message: 'Digest mismatch. Reset the chip before retrying.',
+        errno: 'EIO',
+        mode: 'app',
+      },
+      cut: {
+        name: 'OperationError',
+        message: 'Expected 16-byte readFlash digest',
+        errno: 'EIO',
+        mode: 'app',
+      },
     },
   },
   closeLoad: {

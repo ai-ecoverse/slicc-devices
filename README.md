@@ -51,7 +51,7 @@ pnpm add -g @ai-ecoverse/slicc-devices
 ```
 
 - **slicc-kernel 1.183.0 or later** (`engines.slicc-kernel`); an older kernel refuses the commands with exit 126. With 1.191.0 or later a busy device answers `EBUSY` rather than `EIO`.
-- **One dependency:** [esptool-js](https://github.com/espressif/esptool-js) 0.7.1 (Apache-2.0, pinned exactly), loaded only when `esptool` runs, never from a CDN.
+- **One dependency:** [esptool-js](https://github.com/espressif/esptool-js) 0.8.0 (Apache-2.0, pinned exactly), loaded only when `esptool` runs, never from a CDN.
 
 ## Commands
 
@@ -130,8 +130,9 @@ esptool run                                   # running app
 | `-e`, `--erase`, `--erase-all` | | `write_flash` erases the whole chip first |
 
 - **Firmware** is read from SLICC's file system. Segments go in address order, don't overlap, and are at most 16 MiB; nothing past the flash size is written, read or erased.
+- **Checked:** every write and read is compared with the chip's own checksum, and fails if they differ.
 - **Output:** stdout gets slicc 6's lines; esptool-js's progress (`Writing at 0x10000... (40%)`) goes to stderr.
-- **Needs root:** every subcommand resets the chip, so an agent runs `sudo esptool …`.
+- **Needs root:** every subcommand resets the chip, and starts its app again at the end, so an agent runs `sudo esptool …`.
 - **Interrupting** skips the final reset, so the chip stays in its bootloader; `esptool --port serial1 run` starts the app.
 
 ## usb

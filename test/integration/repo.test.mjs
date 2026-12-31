@@ -117,9 +117,9 @@ describe('the repository', () => {
   });
 
   it('pins esptool-js exactly and loads its self-contained bundle only when serial.esptool runs', () => {
-    assert.deepEqual(pkg.dependencies, { 'esptool-js': '0.7.1' });
+    assert.deepEqual(pkg.dependencies, { 'esptool-js': '0.8.0' });
     const esptool = JSON.parse(read('node_modules/esptool-js/package.json'));
-    assert.equal(esptool.version, '0.7.1');
+    assert.equal(esptool.version, '0.8.0');
     assert.equal(esptool.license, 'Apache-2.0');
     const imports = (text) =>
       [...text.matchAll(/\bimport\s*(?:\(\s*|[^'"()]*from\s*)['"]([^'"]+)['"]/g)].map((m) => m[1]);
