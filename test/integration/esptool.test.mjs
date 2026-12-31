@@ -280,6 +280,15 @@ describe('esptool on the kernel, with a fake ESP ROM loader', () => {
     assert.ok(!device.seen.includes(0xd2));
   });
 
+  it("writes no file when a read doesn't match the chip's MD5", async () => {
+    const send = device.send.bind(device);
+    device.send = (bytes) => send(bytes.length === 64 ? bytes.map((byte) => byte ^ 1) : bytes);
+    const result = await esptool('-p', 'serial1', 'read_flash', '0x1000', '64', 'garbled.bin');
+    assert.deepEqual([result.status, result.stdout], [1, '']);
+    assert.match(result.stderr, /\nesptool: Digest mismatch\. Reset the chip before retrying\.\n$/);
+    await assert.rejects(os.kernel.readFile('/tmp/garbled.bin'), { code: 'ENOENT' });
+  });
+
   it('needs root: a dialout member gets EACCES with the sudo hint, and sudo esptool works', async () => {
     assert.deepEqual(await run(['esptool', '-p', 'serial1', 'read_mac'], { user: 'cone' }), {
       status: 1,

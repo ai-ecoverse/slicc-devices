@@ -18,6 +18,7 @@ export const OPS = [
 const GAP = 250;
 const TOP = 2 ** 32;
 const PASSING = /\(\d+%\)$/;
+const DIGEST = /^(File|Flash) +md5: /;
 
 function fail(name, message) {
   return new DOMException(message, name);
@@ -161,7 +162,7 @@ export function terminal(say) {
   const emit = (text) => {
     for (const line of text.split(/[\r\n]+/)) {
       const trimmed = line.trim();
-      if (trimmed && trimmed !== 'esptool.js') say(trimmed);
+      if (trimmed && trimmed !== 'esptool.js' && !DIGEST.test(trimmed)) say(trimmed);
     }
   };
   return {
@@ -242,6 +243,10 @@ class Loader extends ESPLoader {
     const found = this.chip.CHIP_NAME;
     if (this.wanted && squash(found) !== this.wanted)
       throw new Refusal(`this chip is ${found}, not ${this.wanted} (wrong --chip?)`);
+  }
+
+  async usesUsbOtg() {
+    return this.chip ? super.usesUsbOtg() : false;
   }
 }
 
@@ -338,6 +343,8 @@ export function cleaned(message) {
     .replace(/Invalid head of packet \(0x[0-9a-f]+\)/i, 'Invalid head of packet')
     .replace(/Invalid SLIP escape \(.*?\)/i, 'Invalid SLIP escape')
     .replace(/Unexpected response .*$/i, 'Unexpected response')
+    .replace(/Digest mismatch: expected [0-9a-f]+, got [0-9a-f]+/i, 'Digest mismatch')
+    .replace(/digest, got: .*$/i, 'digest')
     .replace(/Guru Meditation Error detected.*$/i, 'Guru Meditation Error detected');
 }
 
